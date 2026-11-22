@@ -99,6 +99,7 @@ alias gs="git status"
 alias lg=lazygit
 alias cls=clear
 alias cpt="/opt/pt/squashfs-root/AppRun"
+alias patchpb="ansible-playbook ~/ansible/playbooks-and-scripts/playbooks/patch.yml"
 
 # Directories
 alias scripts="cd $SCRIPTS"
