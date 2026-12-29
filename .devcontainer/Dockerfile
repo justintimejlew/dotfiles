@@ -13,7 +13,8 @@ RUN echo 'eval "$(mise activate bash)"' >> /home/vscode/.bashrc && \
 # Bake mise-managed tools into my image
 USER vscode
 COPY --chown=vscode:vscode dot_config/mise/config.toml /home/vscode/.config/mise/config.toml
-RUN mise trust /home/vscode/.config/mise/config.toml && \
+RUN --mount=type=secret,id=github_token,env=MISE_GITHUB_TOKEN \
+    mise trust /home/vscode/.config/mise/config.toml && \
     mise install
 RUN git clone https://github.com/tmux-plugins/tpm /home/vscode/.tmux/plugins/tpm
 ENV PATH="/home/vscode/.local/share/mise/shims:${PATH}"

@@ -31,3 +31,5 @@ jobs:
           tags: ghcr.io/justintimejlew/dotfiles-devcontainer:latest
           pull: true
           no-cache: true
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
