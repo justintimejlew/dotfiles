@@ -4,7 +4,7 @@ FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 RUN apt-get update && apt-get install -y tmux vim curl zsh libatomic1 && rm -rf /var/lib/apt/lists/*
 
 # Install mise directly
-RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh
+COPY --from=docker.io/jdxcode/mise /usr/local/bin/mise /usr/local/bin/
 
 # make sure mise is activated in both zsh and bash. Might be overridden by a user's dotfiles.
 RUN echo 'eval "$(mise activate bash)"' >> /home/vscode/.bashrc && \

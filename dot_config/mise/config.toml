@@ -12,4 +12,17 @@ ripgrep = "latest"
 usage = "latest"
 k9s = "latest"
 flux2 = "latest"
-"aqua:loft-sh/devpod" = "latest"
+pre-commit = "latest"
+python = "latest"
+ruff = "latest"
+trivy = "latest"
+uv = "latest"
+
+[settings]
+python.uv_venv_auto = true
+idiomatic_version_file_enable_tools = ["python"]
+experimental = true
+
+[env]
+APP_REPO = 'homelab'
+GITOPS_REPO = 'homelab'
