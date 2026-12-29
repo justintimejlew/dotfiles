@@ -137,9 +137,10 @@ if command -v kubectl > /dev/null ; then
   alias kns="kubens"
 fi
 
-# DevPods
-alias ds="devpod ssh"
-alias dr="devpod up . --recreate"
+# Castra - devcontainer
+alias cr="castra up . --recreate"
+alias cs="castra ssh"
+export CASTRA_DEVCONTAINER=/home/jlew/Documents/GitHub/cli/devcontainer.js
 
 # Bluetooth Connection
 alias bth="bluetoothctl connect 84:9D:4B:1E:47:20"      # Connect Headphones
