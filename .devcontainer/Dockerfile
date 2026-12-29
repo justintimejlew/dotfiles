@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+FROM mcr.microsoft.com/devcontainers/base:ubuntu24.04
 
 # Bake tool packages into my image
 RUN apt-get update && apt-get install -y tmux vim curl zsh libatomic1 && rm -rf /var/lib/apt/lists/*
