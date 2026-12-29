@@ -2,10 +2,10 @@
 # This script is used to create DevPods.
 set -euo pipefail
 
-if [ ! -d "$HOME/.local/share/chezmoi" ]; then
-  chezmoi init --apply https://github.com/justintimejlew/dotfiles.git
-else
-  chezmoi apply
+export PATH="$HOME/.local/bin:$PATH"
+
+if ! command -v mise >/dev/null 2>&1; then
+  curl -fsSL https://mise.run | sh
 fi
 
-exit 0
+mise exec chezmoi@latest -- chezmoi init --apply https://github.com/justintimejlew/dotfiles.git
