@@ -1,16 +1,18 @@
 # dotfiles 🐚
 
-My personal shell configuration and terminal customization, managed with [chezmoi](https://www.chezmoi.io/) and [mise](https://mise.jdx.dev/). Primarily used inside a [DevPod](https://devpod.sh/) devcontainer.
+My personal shell configuration and terminal customization, managed with [chezmoi](https://www.chezmoi.io/) and [mise](https://mise.jdx.dev/). Primarily used inside dev containers that I run with [Castra](https://github.com/mischavandenburg/castra) on rootless Podman.
 
 ## What's Included
 
-- **`.devcontainer/`** – Dockerfile + devcontainer.json for DevPod, with tools baked into the image for fast container spin-up
+- **`.devcontainer/`** – Dockerfile + devcontainer.json, with tools baked into the image for fast container spin-up
+- **`.github/`** – GitHub Actions workflow that rebuilds and publishes the image every week, plus Dependabot to keep the pinned actions up to date
+- **`setup.sh`** – Castra runs this inside each new container to install chezmoi through mise and apply my dotfiles
 - **`.chezmoiscripts/`** – Automated setup scripts run during `chezmoi apply`:
   - `run_once_before_install-packages.sh.tmpl` – installs zsh/tmux/vim/curl + libatomic(1), installs mise, sets zsh as my default shell
-  - `run_once_before_selinux-devpod.sh.tmpl` – configures SELinux `container_file_t` context for my DevPod workspaces on my Fedora hosts only
+  - `run_once_before_selinux-devpod.sh.tmpl` – configures SELinux `container_file_t` context on `~/Documents/GitHub`, on my Fedora hosts only
   - `run_onchange_after_install_packages.sh.tmpl` – trusts and installs mise-managed tools
-- **`.chezmoiexternal.toml`** – External resources chezmoi pulls in automatically (mise binary, devpod CLI, LazyVim config)
-- **`.chezmoi.toml.tmpl`** – Detects local vs. remote (DevPod/container) environment and adjusts behavior accordingly
+- **`.chezmoiexternal.toml`** – External resources chezmoi pulls in automatically (mise binary, LazyVim config, tmux plugin manager)
+- **`.chezmoi.toml.tmpl`** – Detects local vs. remote (dev container, SSH, Codespaces) environment and adjusts behavior accordingly
 - **`dot_zshrc`** – Zsh shell configuration, aliases, environment variables (default shell)
 - **`dot_tmux.conf`** – Tmux configuration
 - **`dot_config/nvim`** – Neovim config (LazyVim, pulled in via `.chezmoiexternal.toml`)
@@ -25,7 +27,7 @@ My personal shell configuration and terminal customization, managed with [chezmo
 ### Local machine (Fedora / Ubuntu / Debian)
 
 I simply have to run the following command to install chezmoi, my packages, mise, set zsh as default shell, and apply all my dotfiles:
-
+ 
 ```bash
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin" init --apply https://github.com/justintimejlew/dotfiles.git && exec zsh -l
 ```
@@ -40,15 +42,29 @@ chezmoi init --apply https://github.com/justintimejlew/dotfiles.git && exec zsh 
 - Confirm local directories are owned by `$USER`.
 - `sudo` permission is required to install packages and to change the shell.
 
-### DevPod / DevContainer
+### Dev container (Castra)
 
-Simply run alias command:
-
-```bash
-devpod-init
+Castra needs to know where my dotfiles are, so I add this once to `~/.config/castra/config.yaml`:
+ 
+```yaml
+dotfiles:
+  repo: https://github.com/justintimejlew/dotfiles.git
 ```
-
-**NOTE:** The setup runs automatically to build the DevPod according to my devcontainer image ([`dotfiles-devcontainer`](https://github.com/justintimejlew/dotfiles/pkgs/container/dotfiles-devcontainer)) bakes in zsh/tmux/vim, mise, and all mise-managed tools ahead of time for fast container creation. `.chezmoi.toml.tmpl` detects the remote/container environment and skips steps that don't apply there (DevPod CLI install, SELinux config, git autoCommit/autoPush, interactive shell change).
+ 
+Then, from any project that has a `.devcontainer/` folder:
+ 
+```bash
+castra up .
+castra ssh
+```
+ 
+My aliases are `cr` to recreate the container and `cs` to open a shell in it. To pull new dotfiles into a container that already exists:
+ 
+```bash
+castra up . --dotfiles-refresh
+```
+ 
+**NOTE:** My image ([`dotfiles-devcontainer`](https://github.com/justintimejlew/dotfiles/pkgs/container/dotfiles-devcontainer)) already has zsh, tmux, vim, mise, and all my mise-managed tools, so new containers start quickly. `.chezmoi.toml.tmpl` detects the container and turns off git autoCommit/autoPush there. The SELinux script exits on its own when `semanage` isn't installed.
 
 ### Updating
 
@@ -112,6 +128,10 @@ fc-cache -fv
 - **Mise activation order:** `mise activate` must run *before* `starship init` in `dot_zshrc`, or the starship shim won't be on `PATH` yet.
 - **SELinux + DevPod:** DevPod workspace directories need the `container_file_t` SELinux context on Fedora hosts, applied via `semanage fcontext` + `restorecon` rather than disabling SELinux outright.
 - **Distro-aware scripting:** DevPod containers are Debian/Ubuntu-based even when the host is Fedora — scripts branch on `dnf`/`apt-get` availability rather than assuming one distro.
-- **Personalized Docker Image:** Creating my own Dockerfile image via GitHub Actions helps to speed up deployment of my `devpod up` process on new servers maintaining consistent work environment. 
+- **Personalized Docker Image:** Creating my own Dockerfile image via GitHub Actions helps to speed up deployment of my `devpod up` process on new servers maintaining consistent work environment.
+- **Moving from DevPod to Castra:** My old image had chezmoi built in, so `setup.sh` failed in containers that only had mise. It now installs chezmoi through mise, so it works in both.
+- **Check that an image tag is still updated:** `devcontainers/base:ubuntu-24.04` had not been updated in over a year, while `ubuntu24.04` (no hyphen) was current. Rebuilding every week doesn't help if the base image is stale.
+- **Pin GitHub Actions to commit SHAs:** Version tags can be moved to different code, so I pin the full SHA and let Dependabot open the update PRs.
+- **Authenticate downloads in CI:** A build failed with an HTTP 403 from GitHub while mise was installing Neovim. I now pass the workflow's `GITHUB_TOKEN` as a build secret, so it is never saved in the image.
 
 > Maintained by [justintimejlew](https://github.com/justintimejlew)
