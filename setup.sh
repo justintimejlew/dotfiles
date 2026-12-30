@@ -1,5 +1,5 @@
 #!/bin/bash
-# This script is used to create DevPods.
+# This script is used to create devcontainers.
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"

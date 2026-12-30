@@ -6,7 +6,7 @@ if ! command -v semanage >/dev/null 2>&1; then
     exit 0
 fi
 
-PROJECT_DIRS=("$HOME/.devpod" "$HOME/Documents/GitHub")
+PROJECT_DIRS=("$HOME/Documents/GitHub")
 
 for DIR in "${PROJECT_DIRS[@]}"; do
   if [ -d "$DIR" ]; then
