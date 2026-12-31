@@ -58,10 +58,10 @@ castra up .
 castra ssh
 ```
  
-My aliases are `cr` to recreate the container and `cs` to open a shell in it. To pull new dotfiles into a container that already exists:
+My aliases are `cr` to recreate the container and `cs` to open a shell in it. To pull new dotfiles into a container that already exists I simply run:
  
 ```bash
-castra up . --dotfiles-refresh
+chezmoi update # it runs inside containers as well
 ```
  
 **NOTE:** My image ([`dotfiles-devcontainer`](https://github.com/justintimejlew/dotfiles/pkgs/container/dotfiles-devcontainer)) already has zsh, tmux, vim, mise, and all my mise-managed tools, so new containers start quickly. `.chezmoi.toml.tmpl` detects the container and turns off git autoCommit/autoPush there. The SELinux script exits on its own when `semanage` isn't installed.
